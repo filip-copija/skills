@@ -1,0 +1,607 @@
+{
+  "project": {
+    "name": "orders-api",
+    "summary": "API HTTP, które przyjmuje zamówienia małego sklepu, liczy cenę z dostawą i oznacza zamówienie jako opłacone.",
+    "audience": "Sklep i operator płatności"
+  },
+  "facts": [
+    {
+      "section": "overview",
+      "statement": "POST /orders tworzy zamówienie, a GET /orders/{order_id} je zwraca",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/routers/orders.py:12"
+        },
+        {
+          "type": "code",
+          "ref": "app/routers/orders.py:27"
+        }
+      ]
+    },
+    {
+      "section": "overview",
+      "statement": "POST /payments/webhook zapisuje datę płatności",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/routers/payments.py:15"
+        }
+      ]
+    },
+    {
+      "section": "overview",
+      "statement": "Projekt służy małemu sklepowi",
+      "status": "unconfirmed",
+      "sources": [
+        {
+          "type": "docs",
+          "ref": "README.md:3"
+        }
+      ]
+    },
+    {
+      "section": "quickstart",
+      "statement": "Projekt uruchamia make dev",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Makefile:3"
+        }
+      ],
+      "conflict": "README.md:9 podaje make start, którego nie ma w Makefile"
+    },
+    {
+      "section": "quickstart",
+      "statement": "GET /health pyta bazę i zwraca status ok",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/main.py:17"
+        }
+      ]
+    },
+    {
+      "section": "quickstart",
+      "statement": "Każde uruchomienie seed dodaje kolejne takie samo zamówienie: 2 x 8900 + 1900 groszy, z dostawą 21199",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "scripts/seed.py:6"
+        }
+      ]
+    },
+    {
+      "section": "requirements",
+      "statement": "Obrazy: Python 3.13 i PostgreSQL 17",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Dockerfile:1"
+        },
+        {
+          "type": "code",
+          "ref": "docker-compose.yml:16"
+        }
+      ]
+    },
+    {
+      "section": "requirements",
+      "statement": "Płatności obsługuje operator Płatności24, klucz webhooka ustawia się w jego panelu, w zakładce Integracje",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "author",
+          "ref": "notatka z 2026-12-16"
+        }
+      ]
+    },
+    {
+      "section": "env",
+      "statement": "Brak DATABASE_URL lub PAYMENT_WEBHOOK_SECRET kończy start błędem KeyError",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/config.py:3"
+        }
+      ]
+    },
+    {
+      "section": "architecture",
+      "statement": "FastAPI korzysta z PostgreSQL przez SQLAlchemy, schemat zmienia Alembic",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/db.py:8"
+        },
+        {
+          "type": "code",
+          "ref": "migrations/env.py:1"
+        }
+      ]
+    },
+    {
+      "section": "architecture",
+      "statement": "Podpis to HMAC SHA-256 treści żądania zapisany szesnastkowo w nagłówku X-Signature",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/routers/payments.py:22"
+        }
+      ]
+    },
+    {
+      "section": "architecture",
+      "statement": "Adresy /orders nie sprawdzają, kto pyta",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/routers/orders.py:9"
+        }
+      ]
+    },
+    {
+      "section": "map",
+      "statement": "Cenę liczy price_order, dostawa kosztuje 1499 groszy, od FREE_SHIPPING_FROM jest darmowa",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/services/pricing.py:3"
+        }
+      ]
+    },
+    {
+      "section": "daily",
+      "statement": "Kod jest podłączony do kontenera, Uvicorn przeładowuje się po zmianie",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "docker-compose.yml:10"
+        },
+        {
+          "type": "code",
+          "ref": "Dockerfile:10"
+        }
+      ]
+    },
+    {
+      "section": "daily",
+      "statement": "Testy działają na SQLite w pamięci i nie startują bazy",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "tests/conftest.py:3"
+        },
+        {
+          "type": "code",
+          "ref": "Makefile:19"
+        }
+      ]
+    },
+    {
+      "section": "daily",
+      "statement": "Pull request i zmiana na main uruchamiają testy w GitHub Actions",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": ".github/workflows/ci.yml:2"
+        }
+      ]
+    },
+    {
+      "section": "deployment",
+      "statement": "CI uruchamia testy, a na gałęzi main buduje i wysyła obraz do GHCR",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": ".github/workflows/ci.yml:18"
+        }
+      ]
+    },
+    {
+      "section": "deployment",
+      "statement": "Produkcja działa na jednym serwerze VPS. Nowy obraz uruchamia ręcznie administrator sklepu i po każdym wdrożeniu wykonuje migracje",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "author",
+          "ref": "notatka z 2026-12-16"
+        }
+      ]
+    },
+    {
+      "section": "deployment",
+      "statement": "APP_ENV równe production ukrywa stronę /docs",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/main.py:12"
+        }
+      ]
+    },
+    {
+      "section": "architecture",
+      "statement": "FastAPI tworzy stronę /docs z listą adresów i formularzami do prób",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/main.py:12"
+        }
+      ]
+    },
+    {
+      "section": "map",
+      "statement": "CLAUDE.md zawiera dwie zasady: kwoty w groszach i zmiany bazy tylko migracją",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "CLAUDE.md:1"
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "command": "cp .env.example .env",
+      "purpose": "Plik z konfiguracją",
+      "expected": "Powstaje .env",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "env_example",
+          "ref": ".env.example"
+        }
+      ]
+    },
+    {
+      "command": "make dev",
+      "purpose": "Start API i bazy",
+      "expected": "Uvicorn running on http://0.0.0.0:8000",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Makefile:3"
+        }
+      ]
+    },
+    {
+      "command": "make migrate",
+      "purpose": "Utworzenie tabel",
+      "expected": "Tabele orders i order_items",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Makefile:9"
+        }
+      ]
+    },
+    {
+      "command": "make seed",
+      "purpose": "Przykładowe zamówienie",
+      "expected": "Seeded 1 order",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "scripts/seed.py:22"
+        }
+      ]
+    },
+    {
+      "command": "make test",
+      "purpose": "Testy",
+      "expected": "4 passed",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Makefile:18"
+        }
+      ]
+    },
+    {
+      "command": "make migration m=\"opis\"",
+      "purpose": "Nowa migracja",
+      "expected": "Nowy plik w migrations/versions",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Makefile:12"
+        }
+      ]
+    },
+    {
+      "command": "make stop",
+      "purpose": "Zatrzymanie",
+      "expected": "Kontenery znikają, wolumen zostaje",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "Makefile:6"
+        }
+      ]
+    }
+  ],
+  "env": [
+    {
+      "name": "DATABASE_URL",
+      "purpose": "Adres bazy dla API i migracji",
+      "required": "yes",
+      "format": "postgresql+psycopg://orders:<hasło>@db:5432/orders",
+      "used_in": [
+        "app/config.py:3"
+      ],
+      "in_example": true
+    },
+    {
+      "name": "PAYMENT_WEBHOOK_SECRET",
+      "purpose": "Klucz do podpisu powiadomień o płatności",
+      "required": "yes",
+      "format": "losowy tekst",
+      "used_in": [
+        "app/config.py:4",
+        "app/routers/payments.py:22"
+      ],
+      "in_example": false
+    },
+    {
+      "name": "POSTGRES_PASSWORD",
+      "purpose": "Hasło lokalnej bazy",
+      "required": "yes",
+      "format": "tekst",
+      "used_in": [
+        "docker-compose.yml:19"
+      ],
+      "in_example": true
+    },
+    {
+      "name": "APP_ENV",
+      "purpose": "production ukrywa /docs",
+      "required": "no",
+      "format": "development",
+      "used_in": [
+        "app/config.py:5"
+      ],
+      "in_example": true
+    },
+    {
+      "name": "LOG_LEVEL",
+      "purpose": "Szczegółowość logów",
+      "required": "no",
+      "format": "INFO",
+      "used_in": [
+        "app/config.py:6"
+      ],
+      "in_example": true
+    },
+    {
+      "name": "FREE_SHIPPING_FROM",
+      "purpose": "Próg darmowej dostawy w groszach",
+      "required": "no",
+      "format": "20000",
+      "used_in": [
+        "app/config.py:7"
+      ],
+      "in_example": true
+    },
+    {
+      "name": "REDIS_URL",
+      "purpose": "Pozostałość po porzuconym pomyśle",
+      "required": "unused",
+      "format": "",
+      "used_in": [],
+      "in_example": true
+    }
+  ],
+  "decisions": [
+    {
+      "title": "Kwoty jako liczby całkowite w groszach",
+      "state": "current",
+      "reason": "Ułamki dawały błędy zaokrągleń",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/models.py:15"
+        },
+        {
+          "type": "git",
+          "ref": "commit z 2026-12-08"
+        }
+      ],
+      "reason_sources": [
+        {
+          "type": "session",
+          "ref": "sesja z 2026-12-08"
+        }
+      ]
+    },
+    {
+      "title": "API czeka na gotową bazę",
+      "state": "current",
+      "reason": "API startowało szybciej niż PostgreSQL",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "docker-compose.yml:11"
+        }
+      ],
+      "reason_sources": [
+        {
+          "type": "session",
+          "ref": "sesja z 2026-12-12"
+        }
+      ]
+    },
+    {
+      "title": "Powtórzony webhook nie zmienia daty płatności",
+      "state": "current",
+      "reason": "Operator może wysłać to samo powiadomienie dwa razy",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/routers/payments.py:28"
+        }
+      ],
+      "reason_sources": [
+        {
+          "type": "session",
+          "ref": "sesja z 2026-12-12"
+        }
+      ]
+    },
+    {
+      "title": "Schemat bazy tylko przez migracje",
+      "state": "current",
+      "reason": "powód nieznany",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "migrations/versions/0001_create_orders.py"
+        },
+        {
+          "type": "docs",
+          "ref": "CLAUDE.md:2"
+        }
+      ],
+      "reason_sources": []
+    },
+    {
+      "title": "Pamięć podręczna w Redis",
+      "state": "abandoned",
+      "reason": "Odczyt przyspieszył z 3 do 2 ms, a trzeba pilnować unieważniania po płatności",
+      "sources": [
+        {
+          "type": "session",
+          "ref": "sesja z 2026-12-15"
+        }
+      ],
+      "reason_sources": [
+        {
+          "type": "session",
+          "ref": "sesja z 2026-12-15"
+        }
+      ],
+      "keywords": [
+        "Redis"
+      ]
+    },
+    {
+      "title": "Faktury wysyłane mailem",
+      "state": "planned",
+      "reason": "Odłożone na później",
+      "sources": [
+        {
+          "type": "session",
+          "ref": "sesja z 2026-12-12"
+        }
+      ],
+      "reason_sources": []
+    }
+  ],
+  "problems": [
+    {
+      "symptom": "KeyError: 'PAYMENT_WEBHOOK_SECRET'",
+      "cause": "Zmiennej nie ma w .env.example",
+      "solution": "Dopisać do .env i zrestartować projekt",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/config.py:4"
+        }
+      ]
+    },
+    {
+      "symptom": "connection refused przy starcie API",
+      "cause": "Baza nie zdążyła wystartować",
+      "solution": "Przywrócić healthcheck i depends_on, sprawdzić logi bazy",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "docker-compose.yml:23"
+        }
+      ]
+    },
+    {
+      "symptom": "password authentication failed",
+      "cause": "Różne hasła albo wolumen pamięta stare hasło",
+      "solution": "To samo hasło, w razie potrzeby usunięcie wolumenu",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "docker-compose.yml:22"
+        }
+      ]
+    },
+    {
+      "symptom": "relation orders does not exist",
+      "cause": "Brak migracji",
+      "solution": "make migrate",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "migrations/versions/0001_create_orders.py:13"
+        }
+      ]
+    },
+    {
+      "symptom": "Webhook zwraca 401",
+      "cause": "Podpis nie pasuje do klucza lub treści",
+      "solution": "Policzyć podpis z dokładnie tej samej treści",
+      "status": "confirmed",
+      "sources": [
+        {
+          "type": "code",
+          "ref": "app/routers/payments.py:23"
+        }
+      ]
+    }
+  ],
+  "gaps": [
+    {
+      "topic": "README",
+      "detail": "make start nie istnieje"
+    },
+    {
+      "topic": "Wdrożenie",
+      "detail": "Ręczne, bez plików w repozytorium. Nieznane komendy, adres serwera i osoba zatwierdzająca zmiany"
+    },
+    {
+      "topic": "Komendy",
+      "detail": "Nie uruchomiono, sprawdzone tylko w kodzie"
+    },
+    {
+      "topic": "Wersje bibliotek",
+      "detail": "Zakresy zamiast dokładnych wersji"
+    },
+    {
+      "topic": "Dostęp do API",
+      "detail": "Brak sprawdzania uprawnień w kodzie"
+    }
+  ]
+}

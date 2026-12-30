@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="{{author}}">
+<meta name="description" content="{{description}}">
+<title>{{title}}</title>
+<style>
+{{styles}}
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="band">Przewodnik po projekcie</div>
+  <div class="cover-body">
+    <h1>{{title}}</h1>
+    <p class="lead">{{description}}</p>
+    <dl class="meta">
+      <div><dt>Autor</dt><dd>{{author}}</dd></div>
+      <div><dt>Data</dt><dd>{{date}}</dd></div>
+      <div><dt>Commit</dt><dd>{{commit}}</dd></div>
+      <div><dt>Repozytorium</dt><dd>{{repo}}</dd></div>
+    </dl>
+    {{draft}}
+  </div>
+</header>
+<nav class="toc" aria-label="Spis treści">
+  <p class="toc-title">Spis treści</p>
+  <ol>
+{{navigation}}
+  </ol>
+</nav>
+<main>
+{{content}}
+</main>
+</body>
+</html>

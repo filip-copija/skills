@@ -1,0 +1,2 @@
+- Kwoty zawsze zapisujemy jako liczby całkowite w groszach.
+- Schemat bazy zmieniamy tylko migracją Alembic.

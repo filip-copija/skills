@@ -1,0 +1,105 @@
+/* Print stylesheet for the PDF. Change the colours here: render.py reads them for diagrams too. */
+:root {
+  --brand: #282b5c;       /* headings, rules, cover band */
+  --brand-soft: #686b90;
+  --ink: #1c1e2e;
+  --muted: #5c6079;
+  --line: #d9dbe7;
+  --tint: #eef0f7;
+  --paper: #ffffff;
+  --serif: "Newsreader", Georgia, serif;
+  --sans: "Inter", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "DejaVu Sans Mono", monospace;
+}
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 22mm;
+  @bottom-left { content: "{{footer}}"; font: 400 8.5pt "Inter", sans-serif; color: {{muted}}; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 400 8.5pt "Inter", sans-serif; color: {{muted}}; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 10pt/1.5 var(--sans); }
+a { color: var(--brand); text-underline-offset: 2pt; text-decoration-thickness: 0.5pt; }
+
+/* cover */
+.cover { height: 297mm; display: flex; flex-direction: column; break-after: page; }
+.band { background: var(--brand); color: var(--paper); padding: 9mm 18mm; font-size: 11pt; letter-spacing: 0.02em; }
+.cover-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 18mm 24mm; }
+h1 { font: 500 46pt/1.02 var(--serif); letter-spacing: -0.02em; color: var(--brand); margin: 0 0 5mm; overflow-wrap: anywhere; }
+.lead { font: 400 16pt/1.4 var(--serif); max-width: 34em; margin: 0 0 20mm; text-wrap: pretty; }
+.meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 12mm; margin: 0; padding: 5mm 0; border-top: 1.5pt solid var(--brand); border-bottom: 0.5pt solid var(--line); }
+.meta dt { font-size: 9pt; color: var(--muted); }
+.meta dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.draft { margin: 5mm 0 0; font-size: 9pt; color: var(--muted); }
+
+/* table of contents */
+.toc { break-after: page; font-size: 11pt; line-height: 1.4; }
+.toc-title { font: 500 24pt/1.15 var(--serif); color: var(--brand); margin: 0; padding-bottom: 4mm; border-bottom: 1.5pt solid var(--brand); }
+.toc ol { list-style: none; counter-reset: toc; margin: 0; padding: 0; }
+.toc ol > li { counter-increment: toc; padding: 2mm 0; border-bottom: 0.5pt solid var(--line); break-inside: avoid; }
+.toc a { display: flex; align-items: baseline; gap: 2mm; color: var(--ink); text-decoration: none; }
+.toc ol > li > a::before { content: counter(toc); flex: none; width: 7mm; color: var(--brand-soft); font-variant-numeric: tabular-nums; }
+.toc .dots { flex: 1; border-bottom: 0.5pt dotted var(--brand-soft); transform: translateY(-1mm); }
+.toc .page { flex: none; min-width: 5mm; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.toc ul { list-style: none; margin: 0.5mm 0 0; padding: 0 0 0 9mm; font-size: 9.5pt; }
+.toc ul li { margin: 0; padding: 0.5mm 0; }
+.toc ul a { color: var(--muted); }
+
+/* text */
+main { counter-reset: section; }
+section { position: relative; margin: 0 0 9mm; }
+.alias { position: absolute; top: 0; }
+h2 { counter-increment: section; font: 500 22pt/1.15 var(--serif); letter-spacing: -0.01em; color: var(--brand); margin: 0 0 4mm; padding-top: 6mm; border-top: 0.5pt solid var(--line); text-wrap: balance; }
+h2::before { content: counter(section) ". "; color: var(--brand-soft); }
+h3 { font: 600 14pt/1.3 var(--serif); margin: 6mm 0 2mm; }
+h4 { font: 600 10pt/1.4 var(--sans); margin: 4mm 0 1.5mm; }
+h2, h3, h4 { break-after: avoid; }
+p, main ul, main ol { margin: 0 0 3mm; orphans: 3; widows: 3; }
+main ul, main ol { padding-left: 6mm; }
+li { margin-bottom: 1.2mm; }
+li > ul, li > ol { margin: 1.2mm 0 0; }
+li::marker { color: var(--brand-soft); }
+p:has(+ .code), p:has(+ .table-wrap), p:has(+ .diagram), p:has(+ ul), p:has(+ ol) { break-after: avoid; }
+p, li, blockquote, .code, .diagram, tr { break-inside: avoid; }
+main li:first-child { break-after: avoid; }
+
+/* code */
+code { font: 0.88em/1.5 var(--mono); overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--tint); border-radius: 3pt; padding: 0.1em 0.35em; }
+code.short { white-space: nowrap; }
+.code { margin: 0 0 4mm; border: 0.5pt solid var(--line); border-radius: 12px; }
+.code .lang { display: block; padding: 1.5mm 4mm; border-bottom: 0.5pt solid var(--line); color: var(--muted); font-size: 8.5pt; }
+.code pre { margin: 0; padding: 3mm 4mm; }
+.code pre code { font-size: 8.8pt; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* tables */
+.table-wrap { margin: 0 0 4mm; border: 0.5pt solid var(--line); border-radius: 12px; }
+.table-wrap:not(.wide) { break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 9pt; line-height: 1.5; }
+thead { display: table-header-group; }
+th, td { text-align: left; vertical-align: top; padding: 2mm 3mm; border-bottom: 0.5pt solid var(--line); }
+th { font-weight: 600; color: var(--brand); border-bottom: 0.8pt solid var(--brand); }
+tbody tr:last-child td { border-bottom: 0; }
+td code { overflow-wrap: break-word; }
+
+/* tables with five or more columns: one card per row */
+.wide { border: 0; border-radius: 0; }
+.wide table, .wide tbody { display: block; }
+.wide thead { display: none; }
+.wide tr { display: grid; grid-template-columns: 1fr 1fr 1fr; border: 0.5pt solid var(--line); border-radius: 12px; margin-bottom: 3mm; padding: 1.5mm 0; }
+.wide td { display: block; border: 0; padding: 1mm 4mm; }
+.wide td:first-child { grid-column: 1; font-weight: 600; font-size: 10pt; }
+.wide td:nth-child(2) { grid-column: 2 / -1; }
+.wide td:not(:first-child)::before { content: attr(data-label); display: block; color: var(--muted); font-size: 8pt; }
+.wide td:not(:first-child) code.short { white-space: normal; }
+
+/* callouts and diagrams */
+blockquote { margin: 0 0 4mm; padding: 3mm 4mm; border: 0.5pt solid var(--line); border-radius: 12px; }
+blockquote p:last-child { margin-bottom: 0; }
+blockquote.important { border: 0; border-left: 3pt solid var(--brand); border-radius: 0 12px 12px 0; background: var(--tint); }
+blockquote.important strong:first-child { color: var(--brand); }
+.diagram { margin: 0 0 4mm; padding: 5mm; border: 0.5pt solid var(--line); border-radius: 12px; }
+.diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; max-height: 215mm; }
