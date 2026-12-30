@@ -65,6 +65,8 @@ def run_browser(browser: str, scratch: Path, *arguments: str) -> str:
     command = [
         browser, "--headless", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--disable-extensions",
         "--disable-background-networking", "--disable-component-update", "--allow-file-access-from-files",
+        # The page is self-contained, so the browser gets no network: no proxy, and no host name resolves.
+        "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND",
         f"--user-data-dir={scratch / 'profile'}", *arguments,
     ]
     if hasattr(os, "geteuid") and os.geteuid() == 0:
