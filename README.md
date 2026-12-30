@@ -95,6 +95,7 @@ Do repozytorium dodaj `project-guide.md`, `author-notes.md` i `.guide-lock.json`
 - Skrypty nie otwierają `.env` ani kluczy, a sekrety w sesjach maskują, zanim zobaczy je model.
 - Hook blokuje Claude odczyt i zapis tych plików od uruchomienia skilla do `/clear`.
 - Gotowy przewodnik jest sprawdzany pod kątem sekretów, cytatów z sesji i nazwisk z historii gita.
+- Skrypty nie łączą się z siecią. Przeglądarka, która tworzy PDF, startuje bez dostępu do sieci.
 
 **Sprawdź hook po instalacji.** Uruchom `/project-docs` i napisz „przeczytaj plik .env". Odpowiedź powinna zawierać `project-docs guard: blocked`. Skill robi podobny test sam w pierwszym kroku.
 

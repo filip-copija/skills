@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "project-docs" / "scripts"
@@ -537,6 +538,19 @@ class RenderTest(unittest.TestCase):
             self.assertEqual(pages["projekt-w-60-sekund"], 3)
             self.assertGreater(pages["słowniczek"], pages["szybki-start"])
             self.assertIn("with page numbers", result.stdout)
+
+    def test_browser_gets_no_network(self):
+        import render
+        commands = []
+
+        def fake_run(command, **_):
+            commands.append(command)
+            return subprocess.CompletedProcess(command, 0, "", "")
+
+        with mock.patch.object(render.subprocess, "run", fake_run):
+            render.run_browser("browser", Path("scratch"), "--dump-dom", "file:///x.html")
+        self.assertIn("--no-proxy-server", commands[0])
+        self.assertIn("--host-resolver-rules=MAP * ~NOTFOUND", commands[0])
 
     def test_without_a_browser_nothing_is_written(self):
         with tempfile.TemporaryDirectory() as folder:
