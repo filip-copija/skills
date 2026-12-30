@@ -200,3 +200,7 @@ Nie ustawiaj do tej próby zmiennej `CLAUDE_CONFIG_DIR` na inny folder. Claude C
 | `sample-output/` | Przykładowy PDF |
 | `tests/` | Projekt testowy, generator sesji i sekretów, testy |
 | `tools/` | Budowa paczki `.skill` |
+
+## Licencja
+
+Kod skilla jest na licencji MIT, zobacz [LICENSE](LICENSE). Dołączone biblioteki i fonty mają własne licencje: MIT w `project-docs/vendor/licenses/` i OFL w `project-docs/assets/fonts/`.
